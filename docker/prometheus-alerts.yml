@@ -1,0 +1,39 @@
+groups:
+  - name: logistics-alerts
+    rules:
+
+      - alert: HighUnassignedOrders
+        expr: logistics_unassigned_orders > 50
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Too many unassigned orders"
+          description: "Unassigned orders > 50 for 5 minutes"
+
+      - alert: KafkaConsumerLagHigh
+        expr: kafka_consumer_records_lag_max > 100
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka consumer lag growing"
+          description: "Consumers are falling behind producers"
+
+      - alert: SlowBatchWrites
+        expr: driver_location_batch_write_seconds_percentile{quantile="0.99"} > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow MySQL batch writes"
+          description: "99th percentile batch write latency > 500ms"
+
+      - alert: HighGCPause
+        expr: jvm_gc_pause_seconds_max > 0.3
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High JVM GC pause"
+          description: "Stop-the-world GC pauses detected"
